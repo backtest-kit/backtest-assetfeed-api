@@ -5,7 +5,6 @@ import {
   listenSignal,
   listenActivePing,
   commitClosePending,
-  getMinutesSinceLatestSignalCreated,
   getPositionHighestProfitDistancePnlPercentage,
   getPositionPnlPercent,
   Log,
