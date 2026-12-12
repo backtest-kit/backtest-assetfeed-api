@@ -15,8 +15,6 @@
 - **Candles from Yahoo Finance.** `classes/YahooFinance.ts` serves daily OHLCV for any Yahoo ticker; `getCandlesSampled` spreads a daily bar over hours and minutes so the engine can evaluate positions at its own cadence.
 - **Costs in the engine, not in the strategy.** Fees, slippage and the validator distances are set in `config/loader.config.ts` and apply to every year alike.
 
-The repo is backtest only: every launcher is declared with `backtest: true`.
-
 📚 **[API Reference](https://backtest-kit.github.io/documents/example_02_first_backtest.html)** | 🌟 **[Quick Start](https://github.com/tripolskypetr/backtest-kit/tree/master/example)** | 📰 **[The November example](https://github.com/tripolskypetr/backtest-kit/blob/master/example/content/nov_2026.strategy/README.md)**
 
 ## 📁 What's in the Repo
