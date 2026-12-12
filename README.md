@@ -30,10 +30,10 @@ ASSETFEED_API_KEY=your_key node scripts/fetch-crowd.mjs   # mentions + index, 36
 **2. Run a backtest:**
 
 ```bash
-npm start -- --backtest --symbol BTCUSDT ./content/crowd.strategy/crowd.strategy.ts
+npm start -- --backtest --entry ./content/crowd.strategy/crowd.strategy.ts
 
 # same, pre-warming 1m candles into Mongo (faster replay, required by the forensics scripts)
-npm start -- --backtest --symbol BTCUSDT ./content/crowd.strategy/crowd.strategy.ts --cache
+npm start -- --backtest --entry ./content/crowd.strategy/crowd.strategy.ts --cache
 ```
 
 Live mode: `--live` instead of `--backtest`.
