@@ -5,8 +5,6 @@ import {
   listenSignal,
   listenActivePing,
   commitClosePending,
-  getPositionHighestProfitDistancePnlPercentage,
-  getPositionPnlPercent,
   Log,
   Position,
 } from "backtest-kit";
@@ -14,12 +12,11 @@ import { errorData, getErrorMessage, randomString, str } from "functools-kit";
 import { AssetfeedApi } from "../../classes/AssetfeedApi";
 
 /**
- * Same exits as the February example, only the signal source differs:
- * instead of news headlines read by an LLM, the signal is the daily crowd
- * sentiment index for BTC from the AssetFeed API.
+ * The signal is the daily crowd sentiment index for BTC from the AssetFeed API.
+ * The position is closed by a reliable forecast that contradicts it or by the
+ * hard stop, both checked once per daily candle.
  */
-const TRAILING_TAKE = 2.5;
-const HARD_STOP = 3.0;
+const HARD_STOP = 25;
 
 const POSITION_LABEL_MAP = {
   bullish: "long",
@@ -93,26 +90,6 @@ listenActivePing(async ({ symbol, data, timestamp }) => {
       "",
       `Sentiment index ${forecast.index}, mentions ${forecast.mentions}.`,
     ),
-  });
-});
-
-listenActivePing(async ({ symbol, data }) => {
-  const currentProfit = await getPositionPnlPercent(symbol);
-  if (currentProfit < 0) {
-    return;
-  }
-  const peakProfitDistance =
-    await getPositionHighestProfitDistancePnlPercentage(symbol);
-  if (peakProfitDistance < TRAILING_TAKE) {
-    return;
-  }
-  Log.info("position closed due to the trailing take", {
-    symbol,
-    data,
-  });
-  await commitClosePending(symbol, {
-    id: "unknown",
-    note: str.newline("# Position closed by the trailing take"),
   });
 });
 

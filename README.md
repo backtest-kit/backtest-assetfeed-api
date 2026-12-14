@@ -23,7 +23,7 @@
 |---|---|
 | `classes/AssetfeedApi.ts` | Fetches the `mentions` and `index` series for a symbol, caches them with `Cache.file`, and builds the day's forecast: sentiment, reliability, index, mentions and the 14-day mention baseline |
 | `classes/YahooFinance.ts` | Daily candles from the Yahoo Finance chart endpoint, fetched once per ticker per process, with backoff on rate limits |
-| `content/<year>/main.strategy.ts` | The strategy: entries from the forecast, `Position.moonbag`, 3% hard stop, 2.5% trailing take, close on a contradicting reading. The file is identical in all six years |
+| `content/<year>/main.strategy.ts` | The strategy: entries from the forecast, `Position.moonbag`, 25% hard stop, close on a contradicting reading, both checked once a day. The file is identical in all six years |
 | `content/<year>/modules/backtest.module.ts` | Registers the `yahoo` exchange over `YahooFinance.getCandles` and the `<year>_frame` covering January 1 to December 31 of that year |
 | `config/loader.config.ts` | Starts the launcher and sets engine-wide fees, slippage and validator limits |
 | `config/setup.config.ts` | Storage wiring for the backtest: sessions, memory and state in local files, everything else in memory |
@@ -57,12 +57,12 @@ The CLI loads `.env` on start, so the key needs no export. It is used on the fir
 
 Covered classes: crypto, stocks, ETFs, forex, commodities. The rig is written for BTC first: the launcher lists `BTC-USD`, and `AssetfeedApi` strips the quote currency so that `BTC-USD` and `BTCUSDT` both map to the AssetFeed identifier `BTC`. AssetFeed never ships the text or the images of a post, only links, so there is nothing here for an LLM to read: the whole signal is two integers, which is exactly what makes it cheap to test honestly.
 
-**The rule**, inherited from the November example and left as it is:
+**The rule**:
 
 1. A UTC day is complete only after it ends — on day D the strategy reads day D−1 and never today's point.
 2. Index ≥ 55 → `bullish` (LONG), ≤ 45 → `bearish` (SHORT), anything between → `neutral` (wait).
 3. The day is `reliable` only if its mentions are at or above the median of the previous 14 days with data; fewer than 7 such days is never reliable. A `null` from the API is skipped, not interpolated.
-4. `Position.moonbag`, 3% hard stop, 2.5% trailing take. A reliable forecast that contradicts the open position closes it. The strategy runs on the `1d` interval, so it is evaluated once per daily candle.
+4. `Position.moonbag` with a 25% hard stop and no take-profit. A reliable forecast that contradicts the open position closes it. The strategy runs on the `1d` interval and the frame watches on `1d`, so the decision, the stop and the flip are all evaluated once per daily candle.
 
 ## 📈 The Candles: Yahoo Finance, Daily
 
@@ -93,8 +93,8 @@ The exchange module wraps it in `getCandlesSampled`: a daily bar is spread over 
 | Aspect | This repo |
 |---|---|
 | **Subject** | AssetFeed daily crowd sentiment (mentions + 0–100 index) as the sole signal, replayed against Yahoo Finance candles with no look-ahead bias |
-| **Starting point** | backtest-kit `nov_2026.strategy`, code kept as it is; the committed snapshot replaced by API calls behind `Cache.file` |
+| **Starting point** | backtest-kit `nov_2026.strategy`; the series comes from the API behind `Cache.file` |
 | **Frame** | Six calendar years, 2020 to 2025, one folder each; `BTC-USD` first, other tickers are a change to `symbolList` |
 | **Data** | Yahoo Finance daily bars sampled to hours and minutes; AssetFeed series cached per symbol per UTC day |
-| **Execution** | Yesterday's reading only; ≥55 long / ≤45 short; mention-median reliability gate; 3% stop, 2.5% trailing take, flip on contradiction |
+| **Execution** | Yesterday's reading only; ≥55 long / ≤45 short; mention-median reliability gate; 25% stop and flip on contradiction, both checked daily |
 | **Costs** | 0.15% fee and 0.5% slippage per side, set once in the engine config |
